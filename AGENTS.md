@@ -13,8 +13,9 @@ A diferencia de los complementos de Office, **no hay servidor local**: el panel 
 | `background.js` | Service worker: abre el panel al hacer clic en el ícono, con Alt+Y o con el clic derecho (eso concede `activeTab`). Si el navegador no tiene panel lateral, abre el mismo panel en una ventana chica (`panel.html?tab=<id>`). No lee páginas ni llama al modelo. |
 | `panel.html`, `panel.css`, `panel.js` | Panel lateral: acciones, configuración del modelo, resultado, permisos y bitácora. `panel.js` solo dibuja y conecta; las decisiones están en `lib/`. |
 | `lib/acciones.js` | Módulo puro: valida la solicitud (`leerSolicitud`), arma los mensajes (`mensajes`), revisa la respuesta (`leerRespuesta`) y produce los avisos. |
-| `lib/cifras.js` | Lectura de cifras por valor. **Misma regla que `acciones.mjs` de glm-word**; `tests/test-compartidos.mjs` lo comprueba si glm-word está al lado. |
-| `lib/proveedor.js` | `pedirConReintento` (429/5xx/red), `ejecutarAccion` (dos intentos con nota) y `probarConexion`. Misma lógica que el servidor de glm-word. |
+| `lib/cifras.js` | Reexporta la lectura de cifras por valor de `core/cifras.js`, la misma de glm-word. |
+| `lib/proveedor.js` | `ejecutarAccion` (dos intentos con nota) y `probarConexion`. `pedirConReintento` (429/5xx/red), las utilidades de URL y los mensajes de error vienen de `core/`. |
+| `core/` | **Copia de [yupana-core](https://github.com/Fjgl96/yupana-core)** para el navegador (archivos `.js`, sin lo que usa Node). No se edita aquí: se cambia en yupana-core y se copia con `node scripts/sincronizar.mjs ../glm-browser --navegador`. `tests/test-core.mjs` falla si alguien la edita a mano y si un import apunta a un archivo que no viaja en el paquete. |
 | `lib/pagina.js` | Funciones que se inyectan con `chrome.scripting.executeScript({ func })`: `leerPagina`, `escribirEnCampo`, `irACita`. **Tienen que ser autónomas** (Chrome las serializa): nada de variables de afuera. |
 | `lib/flujo.js` | Qué texto va al modelo en cada acción (`armarSolicitud`) y dónde se puede escribir (`destinoEscritura`). |
 | `lib/config.js` | Proveedores, validación de la configuración y patrón de permiso del proveedor. |

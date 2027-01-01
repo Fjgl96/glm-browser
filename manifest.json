@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Yupana: IA con tu propio modelo",
   "short_name": "Yupana",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Resume la página, responde sobre ella y te ayuda a escribir, con tu propio modelo de IA. Gratis y de código abierto.",
   "homepage_url": "https://fjgl96.github.io/yupana/",
   "minimum_chrome_version": "116",
