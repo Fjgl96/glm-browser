@@ -55,6 +55,8 @@ En el panel: **Exportar bitácora** descarga `glm-browser-AAAA-MM-DD.jsonl` con 
 | `config`, `prueba_conexion` | proveedor (host), modelo, hay_key, ok, error |
 | `permiso` | que, ok |
 
+`lib/bitacora.js` guarda solo estos campos (la lista `CAMPOS`), cada uno con su tipo de valor. Un evento nuevo, o un campo nuevo, se agrega ahí y en esta tabla; una prueba falla si la extensión escribe un tipo que no está.
+
 ## Reglas que no se rompen
 1. `npm test` pasa antes de cada commit. Nunca borres ni saltes una prueba para que pase.
 2. **Nada corre solo en las páginas**: sin `content_scripts` ni `host_permissions` fijos. Se lee con `executeScript` después de un clic.

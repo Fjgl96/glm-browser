@@ -58,12 +58,27 @@ test('bitácora: formato común, sin datos sensibles y con tope de eventos', asy
   assert.equal(a.d[CLAVE_LOG], undefined);
 });
 
-test('bitácora: descarta objetos anidados y nombres que suenan a secreto', async () => {
+test('bitácora: guarda solo los campos de su tipo de evento, con su tipo de valor; las métricas de tokens sí quedan', async () => {
   const a = almacen();
   const bit = crearBitacora({ almacen: a, version: '0.1.1' });
-  await bit.escribir({ tipo: 'x', detalle: { apiKey: 'sk-oculta' }, access_token: 't', clientSecret: 's', avisos: ['cifras', { k: 1 }], n: 3, ok: false });
-  const [e] = await bit.eventos();
-  assert.equal(e.detalle, undefined); assert.equal(e.access_token, undefined); assert.equal(e.clientSecret, undefined);
-  assert.deepEqual(e.avisos, ['cifras']); assert.equal(e.n, 3); assert.equal(e.ok, false);
-  assert.ok(!JSON.stringify(e).includes('sk-oculta'));
+  await bit.escribir({ tipo: 'llamada_modelo', ok: true, tokens_entrada: 120, tokens_salida: 45, status: 200, avisos: ['cifras', { k: 1 }],
+    apiKey: 'sk-oculta', access_token: 't', detalle: { apiKey: 'sk-oculta' }, error: { mensaje: 'sk-oculta' }, campo_nuevo: 'texto de la página' });
+  await bit.escribir({ tipo: 'config', proveedor: 'api.z.ai', hay_key: true, modelo: 'glm-5.4' });
+  await bit.escribir({ tipo: 'desconocido', clave: 'sk-oculta', n: 1 });
+  const [llamada, config, otro] = await bit.eventos();
+  assert.equal(llamada.tokens_entrada, 120); assert.equal(llamada.tokens_salida, 45); assert.equal(llamada.status, 200);
+  assert.deepEqual(llamada.avisos, ['cifras']);
+  for (const k of ['apiKey', 'access_token', 'detalle', 'error', 'campo_nuevo']) assert.equal(llamada[k], undefined, k);
+  assert.equal(config.hay_key, true); assert.equal(config.proveedor, 'api.z.ai');
+  assert.deepEqual(Object.keys(otro).filter(k => !['ts', 'app', 'version', 'sesion', 'origen'].includes(k)).sort(), ['nivel', 'tipo']);
+  assert.ok(!JSON.stringify(await bit.eventos()).includes('sk-oculta'));
+});
+
+test('bitácora: cada tipo de evento que escribe la extensión está en la lista de campos', async () => {
+  const fs = await import('node:fs');
+  const { CAMPOS } = await import('../lib/bitacora.js');
+  const codigo = ['panel.js', 'lib/proveedor.js'].map(f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
+  const tipos = [...codigo.matchAll(/escribir\(\{ tipo: '([a-z_]+)'/g)].map(m => m[1]);
+  assert.ok(tipos.length >= 8);
+  for (const t of tipos) assert.ok(CAMPOS[t], `falta ${t} en CAMPOS`);
 });

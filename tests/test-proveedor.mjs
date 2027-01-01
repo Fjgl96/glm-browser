@@ -99,3 +99,12 @@ test('un fallo de red que repite la key no la deja en la bitácora', async () =>
   assert.ok(todo.includes('Failed to fetch'));
   assert.ok(!todo.includes('sk-secreta-123'), todo);
 });
+
+test('un tiempo agotado durante la espera de un reintento dice que el proveedor tardó, no que se canceló ni que no hay conexión', async () => {
+  const s = leerSolicitud({ accion: 'resumir', texto: 'x' });
+  let n = 0;
+  const r = await ejecutarAccion(s, { ...cfg, esperar: undefined }, async () => { n++; return resp(503, {}); }, bitacora(), { senal: AbortSignal.timeout(30) });
+  assert.equal(n, 1);
+  assert.notEqual(r.regla, 'cancelado');
+  assert.match(r.error, /tardó demasiado/);
+});

@@ -137,3 +137,35 @@ test('no escribe si la página convirtió el campo en uno de contraseña, códig
     assert.equal(campo.value, '', 'no escribió nada');
   }
 });
+
+test('un textarea con autocompletado sensible no se lee ni se escribe', () => {
+  const f = crearDocumento({ cuerpo: 'x' }); f.instalar();
+  const ta = f.elemento('textarea', { value: '', autocomplete: 'one-time-code', selectionStart: 0, selectionEnd: 0 }); ta.focus();
+  const l = leerPagina(60000);
+  assert.equal(l.campo, null); assert.equal(l.motivo, 'protegido');
+  // Un textarea normal al leer que se vuelve sensible antes de escribir.
+  const f2 = crearDocumento({ cuerpo: 'x' }); f2.instalar();
+  const ta2 = f2.elemento('textarea', { value: '', selectionStart: 0, selectionEnd: 0 }); ta2.focus();
+  assert.ok(leerPagina(60000).campo);
+  ta2.autocomplete = 'cc-number';
+  assert.equal(escribirEnCampo('hola', 'reemplazar').codigo, 'protegido');
+  assert.equal(ta2.value, '');
+});
+
+test('no escribe si el campo se vuelve sensible al recibir el foco, o si el foco termina en otro campo', () => {
+  const f = crearDocumento({ cuerpo: 'x' }); f.instalar();
+  const campo = f.elemento('input', { type: 'text', value: '', selectionStart: 0, selectionEnd: 0 }); campo.focus();
+  assert.ok(leerPagina(60000).campo);
+  const focoOriginal = campo.focus;
+  campo.focus = function () { focoOriginal.call(this); this.type = 'password'; };
+  assert.equal(escribirEnCampo('hola', 'reemplazar').codigo, 'protegido');
+  assert.equal(campo.value, '');
+
+  const f2 = crearDocumento({ cuerpo: 'x' }); f2.instalar();
+  const elegido = f2.elemento('input', { type: 'text', value: '', selectionStart: 0, selectionEnd: 0 }); elegido.focus();
+  const otro = f2.elemento('input', { type: 'text', value: '', selectionStart: 0, selectionEnd: 0 });
+  assert.ok(leerPagina(60000).campo);
+  elegido.focus = function () { otro.focus(); };
+  assert.equal(escribirEnCampo('hola', 'reemplazar').codigo, 'cambio');
+  assert.equal(elegido.value, ''); assert.equal(otro.value, '');
+});
