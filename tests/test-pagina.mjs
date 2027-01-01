@@ -125,3 +125,15 @@ test('las funciones inyectadas no dependen de nada de afuera (Chrome las seriali
     assert.doesNotThrow(() => copia(1000));
   }
 });
+
+test('no escribe si la página convirtió el campo en uno de contraseña, código o tarjeta después de leerlo', () => {
+  for (const cambio of [{ type: 'password' }, { autocomplete: 'one-time-code' }, { autocomplete: 'cc-number' }, { type: 'email' }]) {
+    const f = crearDocumento({ cuerpo: 'x' }); f.instalar();
+    const campo = f.elemento('input', { type: 'text', value: '', selectionStart: 0, selectionEnd: 0 }); campo.focus();
+    assert.ok(leerPagina(60000).campo, 'al leer era un campo de texto');
+    Object.assign(campo, cambio);
+    const r = escribirEnCampo('hola', 'reemplazar');
+    assert.equal(r.ok, false, JSON.stringify(cambio));
+    assert.equal(campo.value, '', 'no escribió nada');
+  }
+});

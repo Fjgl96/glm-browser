@@ -57,3 +57,13 @@ test('bitácora: formato común, sin datos sensibles y con tope de eventos', asy
   const off = crearBitacora({ almacen: a, nivel: 'off' }); off.escribir({ tipo: 'x' });
   assert.equal(a.d[CLAVE_LOG], undefined);
 });
+
+test('bitácora: descarta objetos anidados y nombres que suenan a secreto', async () => {
+  const a = almacen();
+  const bit = crearBitacora({ almacen: a, version: '0.1.1' });
+  await bit.escribir({ tipo: 'x', detalle: { apiKey: 'sk-oculta' }, access_token: 't', clientSecret: 's', avisos: ['cifras', { k: 1 }], n: 3, ok: false });
+  const [e] = await bit.eventos();
+  assert.equal(e.detalle, undefined); assert.equal(e.access_token, undefined); assert.equal(e.clientSecret, undefined);
+  assert.deepEqual(e.avisos, ['cifras']); assert.equal(e.n, 3); assert.equal(e.ok, false);
+  assert.ok(!JSON.stringify(e).includes('sk-oculta'));
+});

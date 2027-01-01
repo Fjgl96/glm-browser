@@ -75,3 +75,27 @@ test('probar conexión y «listo»', async () => {
   assert.equal(listo({ baseUrl: 'https://x.pe/v1', model: 'q', apiKey: '' }), false);
   assert.equal(urlChat({ baseUrl: 'https://x.pe/v1///' }), 'https://x.pe/v1/chat/completions');
 });
+
+test('Detener durante la espera de un reintento corta en el acto, sin otro intento', async () => {
+  const s = leerSolicitud({ accion: 'resumir', texto: 'x' });
+  const ctrl = new AbortController();
+  let n = 0;
+  const f = async () => { n++; return resp(503, {}); };
+  // La espera real (dormir del core) escucha la señal: se usa esa, y se cancela a los 20 ms.
+  const sinEsperaFalsa = { ...cfg, esperar: undefined };
+  setTimeout(() => ctrl.abort(), 20);
+  const t0 = Date.now();
+  const r = await ejecutarAccion(s, sinEsperaFalsa, f, bitacora(), { senal: ctrl.signal });
+  assert.equal(r.regla, 'cancelado');
+  assert.equal(n, 1, 'no hizo otro intento');
+  assert.ok(Date.now() - t0 < 1500, 'no esperó los segundos del reintento');
+});
+
+test('un fallo de red que repite la key no la deja en la bitácora', async () => {
+  const s = leerSolicitud({ accion: 'resumir', texto: 'x' });
+  const b = bitacora();
+  await ejecutarAccion(s, cfg, async () => { throw TypeError('Failed to fetch Bearer sk-secreta-123'); }, b);
+  const todo = JSON.stringify(b.ev);
+  assert.ok(todo.includes('Failed to fetch'));
+  assert.ok(!todo.includes('sk-secreta-123'), todo);
+});

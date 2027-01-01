@@ -4,3 +4,4 @@ export * from './reintento.js';
 export * from './proveedor.js';
 export * from './env.js';
 export * from './politica.js';
+export * from './errores.js';
