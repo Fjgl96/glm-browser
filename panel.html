@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yupana</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <img src="img/icono.svg" alt="">
+    <div class="titulo">
+      <strong>Yupana</strong>
+      <span id="estado" class="estado">Revisando tu modelo…</span>
+    </div>
+    <span class="espacio"></span>
+    <button type="button" id="btnModelo" class="secundario mini" aria-expanded="false" aria-controls="config">Modelo</button>
+  </header>
+
+  <main>
+    <section id="config" hidden aria-labelledby="cfTitulo">
+      <div class="fila"><h2 id="cfTitulo">Conecta tu modelo</h2><span class="espacio"></span>
+        <button type="button" id="cfCerrar" class="secundario mini" aria-label="Cerrar">×</button></div>
+      <p class="muted">Yupana es gratis: usa tu propia cuenta de IA o el servidor de tu institución. La key se guarda solo en este navegador y viaja solo a tu proveedor.</p>
+      <form id="cfForm" novalidate>
+        <label for="cfProveedor">Proveedor</label>
+        <select id="cfProveedor"></select>
+        <p id="cfNota" class="nota"></p>
+        <label for="cfUrl">URL de la API</label>
+        <input type="text" id="cfUrl" autocomplete="off" spellcheck="false" placeholder="https://…/v1">
+        <label for="cfModelo">Modelo</label>
+        <input type="text" id="cfModelo" autocomplete="off" spellcheck="false" placeholder="glm-5.4">
+        <label for="cfKey">API key</label>
+        <input type="password" id="cfKey" autocomplete="off" spellcheck="false">
+        <div class="fila">
+          <button type="submit" id="cfGuardar">Guardar</button>
+          <button type="button" id="cfProbar" class="secundario">Probar conexión</button>
+          <span class="espacio"></span>
+          <button type="button" id="cfBorrar" class="secundario mini" title="Borra la URL, el modelo y la key de este navegador">Borrar</button>
+        </div>
+        <p id="cfResultado" class="resultado-cf" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <div class="pestanas" role="tablist" aria-label="Acción">
+      <button type="button" role="tab" data-accion="resumir" aria-selected="true">Resumir</button>
+      <button type="button" role="tab" data-accion="preguntar" aria-selected="false">Preguntar</button>
+      <button type="button" role="tab" data-accion="redactar" aria-selected="false">Redactar</button>
+      <button type="button" role="tab" data-accion="reescribir" aria-selected="false">Reescribir</button>
+    </div>
+
+    <form id="form" novalidate>
+      <p id="ayuda" class="muted"></p>
+      <div id="grupoPedido">
+        <label for="pedido" id="etqPedido">Pedido</label>
+        <textarea id="pedido" rows="3"></textarea>
+      </div>
+      <div class="dos">
+        <div id="grupoTono"><label for="tono">Tono</label>
+          <select id="tono">
+            <option value="formal">Formal</option><option value="cercano">Cercano</option><option value="ejecutivo">Ejecutivo</option>
+            <option value="simple">Simple</option><option value="persuasivo">Persuasivo</option>
+          </select></div>
+        <div id="grupoFormato"><label for="formato">Extensión</label>
+          <select id="formato">
+            <option value="vinetas">Viñetas</option><option value="parrafo">Un párrafo</option><option value="ejecutivo">Conclusión y viñetas</option>
+          </select></div>
+      </div>
+      <label class="check" id="grupoUsarPagina"><input type="checkbox" id="usarPagina" checked> Usar la página como contexto (por ejemplo, el correo que respondes)</label>
+      <div class="fila">
+        <button type="submit" id="btnEjecutar">Resumir la página</button>
+        <button type="button" id="btnCancelar" class="secundario" hidden>Cancelar</button>
+      </div>
+    </form>
+
+    <section id="permiso" hidden>
+      <p><strong>Necesito tu permiso para leer esta página.</strong></p>
+      <p class="muted">Tienes dos formas. Con cualquiera, Yupana lee la página solo cuando haces clic en una acción.</p>
+      <div class="fila"><button type="button" id="btnPermisoTodas">Permitir en todas las páginas</button></div>
+      <p class="muted">O, sin dar permiso general, haz clic en el ícono de Yupana (o pulsa Alt+Y) estando en esta página: vale solo para esta página.</p>
+    </section>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="lectura" class="muted"></p>
+    <div id="avisos"></div>
+
+    <section id="resultado" hidden aria-live="polite">
+      <div id="salida"></div>
+      <textarea id="borrador" rows="10" hidden aria-label="Borrador (puedes editarlo antes de usarlo)"></textarea>
+      <p id="notaBorrador" class="muted" hidden>Puedes editar el borrador antes de usarlo. Nada se escribe en la página hasta que hagas clic.</p>
+      <div class="fila">
+        <button type="button" id="btnEscribir" hidden>Insertar en el campo</button>
+        <button type="button" id="btnCopiar" class="secundario">Copiar</button>
+        <button type="button" id="btnDescartar" class="secundario">Descartar</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Lee la página solo cuando haces clic y la envía solo a tu proveedor.</span>
+    <span class="fila chica">
+      <button type="button" id="btnExportar" class="enlace">Exportar bitácora</button>
+      <button type="button" id="btnVaciar" class="enlace">Vaciar bitácora</button>
+      <a href="https://github.com/Fjgl96/glm-browser/blob/main/PRIVACIDAD.md" target="_blank" rel="noopener">Privacidad</a>
+    </span>
+  </footer>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>
