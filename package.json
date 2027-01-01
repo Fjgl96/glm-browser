@@ -1,0 +1,15 @@
+{
+  "name": "glm-browser",
+  "version": "0.1.0",
+  "description": "Yupana para el navegador: extensión de Chrome y Edge, open source, que resume la página, responde sobre ella y ayuda a escribir con tu propio modelo (GLM u otro compatible con OpenAI).",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/test-acciones.mjs tests/test-proveedor.mjs tests/test-pagina.mjs tests/test-flujo.mjs tests/test-config-bitacora.mjs tests/test-extension.mjs tests/test-compartidos.mjs",
+    "empaquetar": "node scripts/empaquetar.mjs"
+  },
+  "engines": {
+    "node": ">=20.6"
+  }
+}
