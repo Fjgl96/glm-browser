@@ -169,3 +169,20 @@ test('no escribe si el campo se vuelve sensible al recibir el foco, o si el foco
   assert.equal(escribirEnCampo('hola', 'reemplazar').codigo, 'cambio');
   assert.equal(elegido.value, ''); assert.equal(otro.value, '');
 });
+
+test('no escribe si el texto cambia al recibir el foco, ni si el foco no queda en ningún campo', () => {
+  const f = crearDocumento({ cuerpo: 'x' }); f.instalar();
+  const ta = f.elemento('textarea', { value: 'texto leído', selectionStart: 11, selectionEnd: 11 }); ta.focus();
+  assert.ok(leerPagina(60000).campo);
+  const foco = ta.focus;
+  ta.focus = function () { foco.call(this); this.value = 'lo que la página puso al enfocar'; };
+  assert.equal(escribirEnCampo('borrador', 'reemplazar').codigo, 'cambio');
+  assert.equal(ta.value, 'lo que la página puso al enfocar', 'no pisó el texto nuevo');
+
+  const f2 = crearDocumento({ cuerpo: 'x' }); f2.instalar();
+  const campo = f2.elemento('input', { type: 'text', value: '', selectionStart: 0, selectionEnd: 0 }); campo.focus();
+  assert.ok(leerPagina(60000).campo);
+  campo.focus = function () { f2.doc.activeElement = null; };
+  assert.equal(escribirEnCampo('hola', 'reemplazar').codigo, 'cambio');
+  assert.equal(campo.value, '');
+});

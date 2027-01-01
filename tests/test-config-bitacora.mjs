@@ -19,6 +19,7 @@ test('valida la configuración y mantiene la key solo para el mismo proveedor', 
   const anterior = { baseUrl: 'https://api.z.ai/api/paas/v4', model: 'glm-5.4', apiKey: 'vieja' };
   assert.equal(validarConfig({ baseUrl: 'https://api.z.ai/api/paas/v4', model: 'glm-5.5', apiKey: '' }, anterior).apiKey, 'vieja');
   assert.throws(() => validarConfig({ baseUrl: 'https://otro.pe/v1', model: 'x', apiKey: '' }, anterior), /key/, 'la key de un proveedor no viaja a otro');
+  assert.throws(() => validarConfig({ baseUrl: 'https://api.z.ai:8443/api/paas/v4', model: 'x', apiKey: '' }, anterior), /key/, 'otro puerto: otro proveedor');
   assert.equal(validarConfig({ baseUrl: 'http://localhost:11434/v1', model: 'qwen', apiKey: '' }).apiKey, '');
 });
 
@@ -81,4 +82,32 @@ test('bitácora: cada tipo de evento que escribe la extensión está en la lista
   const tipos = [...codigo.matchAll(/escribir\(\{ tipo: '([a-z_]+)'/g)].map(m => m[1]);
   assert.ok(tipos.length >= 8);
   for (const t of tipos) assert.ok(CAMPOS[t], `falta ${t} en CAMPOS`);
+});
+
+test('bitácora: cada campo que la extensión escribe en cada evento está en su lista (contrato por evento)', async () => {
+  const fs = await import('node:fs');
+  const { CAMPOS } = await import('../lib/bitacora.js');
+  const comunes = ['tipo', 'nivel'];
+  let revisados = 0;
+  for (const f of ['panel.js', 'lib/proveedor.js']) {
+    const codigo = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+    for (const m of codigo.matchAll(/escribir\(\{/g)) {
+      // El objeto literal completo, contando llaves y saltando textos entre comillas.
+      let i = m.index + m[0].length, prof = 1, cuerpo = '', comilla = '';
+      for (; i < codigo.length && prof > 0; i++) {
+        const c = codigo[i];
+        if (comilla) { if (c === comilla && codigo[i - 1] !== '\\') comilla = ''; cuerpo += ' '; continue; }
+        if (c === "'" || c === '"' || c === '`') { comilla = c; cuerpo += ' '; continue; }
+        if (c === '{' || c === '(' || c === '[') prof++;
+        if (c === '}' || c === ')' || c === ']') prof--;
+        cuerpo += prof === 1 ? c : ' ';
+      }
+      const tipo = (codigo.slice(m.index, i).match(/tipo: '([a-z_]+)'/) || [])[1];
+      if (!tipo) continue;
+      const claves = [...cuerpo.matchAll(/(?:^|,)\s*([a-z_]+)\s*(?=:|,|$)/g)].map(x => x[1]);
+      for (const k of claves) assert.ok(comunes.includes(k) || Object.prototype.hasOwnProperty.call(CAMPOS[tipo], k), `${f}: el evento ${tipo} escribe «${k}», que no está en su lista`);
+      revisados++;
+    }
+  }
+  assert.ok(revisados >= 10, 'revisó los eventos: ' + revisados);
 });

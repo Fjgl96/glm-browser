@@ -108,3 +108,12 @@ test('un tiempo agotado durante la espera de un reintento dice que el proveedor 
   assert.notEqual(r.regla, 'cancelado');
   assert.match(r.error, /tardó demasiado/);
 });
+
+test('un finish_reason inventado por el proveedor se guarda como «otro»', async () => {
+  const s = leerSolicitud({ accion: 'redactar', pedido: 'Saluda' });
+  const b = bitacora();
+  const r = await ejecutarAccion(s, cfg, async () => resp(200, { choices: [{ message: { content: '{"texto":"Hola"}' }, finish_reason: 'marcador-confidencial-fin' }] }), b);
+  assert.equal(r.ok, true);
+  assert.ok(!JSON.stringify(b.ev).includes('marcador-confidencial-fin'));
+  assert.equal(b.ev.find(e => e.tipo === 'llamada_modelo').fin, 'otro');
+});

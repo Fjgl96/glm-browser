@@ -1,7 +1,7 @@
 {
   "paquete": "yupana-core",
   "version": "0.1.0",
-  "commit": "abb776cf2e294d19cf0f8748fd2a343a896ec91d",
+  "commit": "3646c854a2ba458bc175da1385d1aaee307501b0",
   "navegador": true,
   "archivos": {
     "cifras.js": "24c49f7d6f40acd49a244445d5b2c6f5c77c14611d68b9f7e23b4347be34c3db",
@@ -9,7 +9,7 @@
     "errores.js": "fc19f29c9a5a17cf87bba3c7db78e96a54c44ab205da38b30f58d1a9422a2b5e",
     "index.js": "9a986c531280f2db33258a5aa8a91aa1dff341aff08492bbe67da9ca8a718ad4",
     "politica.js": "2f00c02eade36bb532a32e9e59c4f4131dc28cef59d1e0efa7f85f60589a9e48",
-    "proveedor.js": "093be354de24bf28926faafe3f08769b8659d827b5d1108625994dffefebaebe",
+    "proveedor.js": "2b44d8d824e84465567f79b1ce1d74374a7c9032dfd9a1327a4e6a079f0965d4",
     "reintento.js": "0efa92ee04bbc6b8dc1eaa9994f833b0efd15ebb40891da7662e359b016996cf"
   }
 }
