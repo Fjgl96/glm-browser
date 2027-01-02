@@ -5,3 +5,4 @@ export * from './proveedor.js';
 export * from './env.js';
 export * from './politica.js';
 export * from './errores.js';
+export * from './criterio.js';
