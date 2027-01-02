@@ -11,8 +11,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export function archivosDelPaquete(raiz = ROOT) {
   const fijos = ['manifest.json', 'background.js', 'panel.html', 'panel.css', 'panel.js', 'LICENSE'];
   const lib = readdirSync(join(raiz, 'lib')).filter(f => f.endsWith('.js')).map(f => 'lib/' + f);
+  // core/: copia de yupana-core (solo los .js; verificar.mjs es para las pruebas y no viaja).
+  const core = readdirSync(join(raiz, 'core')).filter(f => f.endsWith('.js')).map(f => 'core/' + f);
   const img = readdirSync(join(raiz, 'img')).filter(f => /^icono(-\d+\.png|\.svg)$/.test(f)).map(f => 'img/' + f);
-  return [...fijos, ...lib.sort(), ...img.sort()];
+  return [...fijos, ...lib.sort(), ...core.sort(), ...img.sort()];
 }
 
 const TABLA = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });

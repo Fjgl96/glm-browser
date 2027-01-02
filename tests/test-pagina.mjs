@@ -125,3 +125,64 @@ test('las funciones inyectadas no dependen de nada de afuera (Chrome las seriali
     assert.doesNotThrow(() => copia(1000));
   }
 });
+
+test('no escribe si la página convirtió el campo en uno de contraseña, código o tarjeta después de leerlo', () => {
+  for (const cambio of [{ type: 'password' }, { autocomplete: 'one-time-code' }, { autocomplete: 'cc-number' }, { type: 'email' }]) {
+    const f = crearDocumento({ cuerpo: 'x' }); f.instalar();
+    const campo = f.elemento('input', { type: 'text', value: '', selectionStart: 0, selectionEnd: 0 }); campo.focus();
+    assert.ok(leerPagina(60000).campo, 'al leer era un campo de texto');
+    Object.assign(campo, cambio);
+    const r = escribirEnCampo('hola', 'reemplazar');
+    assert.equal(r.ok, false, JSON.stringify(cambio));
+    assert.equal(campo.value, '', 'no escribió nada');
+  }
+});
+
+test('un textarea con autocompletado sensible no se lee ni se escribe', () => {
+  const f = crearDocumento({ cuerpo: 'x' }); f.instalar();
+  const ta = f.elemento('textarea', { value: '', autocomplete: 'one-time-code', selectionStart: 0, selectionEnd: 0 }); ta.focus();
+  const l = leerPagina(60000);
+  assert.equal(l.campo, null); assert.equal(l.motivo, 'protegido');
+  // Un textarea normal al leer que se vuelve sensible antes de escribir.
+  const f2 = crearDocumento({ cuerpo: 'x' }); f2.instalar();
+  const ta2 = f2.elemento('textarea', { value: '', selectionStart: 0, selectionEnd: 0 }); ta2.focus();
+  assert.ok(leerPagina(60000).campo);
+  ta2.autocomplete = 'cc-number';
+  assert.equal(escribirEnCampo('hola', 'reemplazar').codigo, 'protegido');
+  assert.equal(ta2.value, '');
+});
+
+test('no escribe si el campo se vuelve sensible al recibir el foco, o si el foco termina en otro campo', () => {
+  const f = crearDocumento({ cuerpo: 'x' }); f.instalar();
+  const campo = f.elemento('input', { type: 'text', value: '', selectionStart: 0, selectionEnd: 0 }); campo.focus();
+  assert.ok(leerPagina(60000).campo);
+  const focoOriginal = campo.focus;
+  campo.focus = function () { focoOriginal.call(this); this.type = 'password'; };
+  assert.equal(escribirEnCampo('hola', 'reemplazar').codigo, 'protegido');
+  assert.equal(campo.value, '');
+
+  const f2 = crearDocumento({ cuerpo: 'x' }); f2.instalar();
+  const elegido = f2.elemento('input', { type: 'text', value: '', selectionStart: 0, selectionEnd: 0 }); elegido.focus();
+  const otro = f2.elemento('input', { type: 'text', value: '', selectionStart: 0, selectionEnd: 0 });
+  assert.ok(leerPagina(60000).campo);
+  elegido.focus = function () { otro.focus(); };
+  assert.equal(escribirEnCampo('hola', 'reemplazar').codigo, 'cambio');
+  assert.equal(elegido.value, ''); assert.equal(otro.value, '');
+});
+
+test('no escribe si el texto cambia al recibir el foco, ni si el foco no queda en ningún campo', () => {
+  const f = crearDocumento({ cuerpo: 'x' }); f.instalar();
+  const ta = f.elemento('textarea', { value: 'texto leído', selectionStart: 11, selectionEnd: 11 }); ta.focus();
+  assert.ok(leerPagina(60000).campo);
+  const foco = ta.focus;
+  ta.focus = function () { foco.call(this); this.value = 'lo que la página puso al enfocar'; };
+  assert.equal(escribirEnCampo('borrador', 'reemplazar').codigo, 'cambio');
+  assert.equal(ta.value, 'lo que la página puso al enfocar', 'no pisó el texto nuevo');
+
+  const f2 = crearDocumento({ cuerpo: 'x' }); f2.instalar();
+  const campo = f2.elemento('input', { type: 'text', value: '', selectionStart: 0, selectionEnd: 0 }); campo.focus();
+  assert.ok(leerPagina(60000).campo);
+  campo.focus = function () { f2.doc.activeElement = null; };
+  assert.equal(escribirEnCampo('hola', 'reemplazar').codigo, 'cambio');
+  assert.equal(campo.value, '');
+});
